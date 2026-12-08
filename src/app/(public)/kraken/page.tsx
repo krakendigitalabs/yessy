@@ -20,7 +20,7 @@ export default function LoginPage() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/gateway");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setError("Credenciales incorrectas o acceso denegado por el Oráculo.");
     } finally {
@@ -34,7 +34,7 @@ export default function LoginPage() {
     try {
       await signInWithPopup(auth, googleProvider);
       router.push("/gateway");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setError("Error al iniciar sesión con Google.");
     } finally {

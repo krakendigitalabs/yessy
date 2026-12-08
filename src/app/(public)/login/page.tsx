@@ -21,7 +21,7 @@ export default function PublicLoginPage() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/gateway");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setError("Credenciales incorrectas.");
     } finally {
@@ -35,7 +35,7 @@ export default function PublicLoginPage() {
     try {
       await signInWithPopup(auth, googleProvider);
       router.push("/gateway");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setError("Error al iniciar sesión con Google.");
     } finally {

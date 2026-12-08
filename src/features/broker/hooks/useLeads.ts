@@ -44,12 +44,11 @@ export function useAllLeadsRealtime() {
 
 export function useAllyLeads(allyId: string | null) {
   const [leads, setLeads] = useState<Lead[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(allyId));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!allyId) {
-      setLoading(false);
       return;
     }
 

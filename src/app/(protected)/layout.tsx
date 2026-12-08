@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 
@@ -16,27 +16,17 @@ export default function ProtectedLayout({
 }) {
   const { user, profile, loading } = useAuthStore();
   const router = useRouter();
-  const [authorized, setAuthorized] = useState(false);
-
   useEffect(() => {
-    if (loading) return; // Esperar a que AuthProvider termine
+    if (loading) return;
 
     if (!user) {
-      // No autenticado → login
       router.push("/login");
       return;
     }
 
     if (!profile) {
-      // Autenticado pero sin perfil de aliado/admin
-      // Mostrar pantalla de diagnóstico en lugar de patearlo al inicio
       console.warn("Usuario autenticado sin perfil de aliado.");
-      setAuthorized(false);
-      return;
     }
-
-    // Tiene user + profile → autorizado
-    setAuthorized(true);
   }, [user, profile, loading, router]);
 
   // Pantalla de diagnóstico
@@ -69,7 +59,7 @@ export default function ProtectedLayout({
   }
 
   // Pantalla de carga mientras se verifica
-  if (loading || !authorized) {
+  if (loading || !Boolean(user && profile)) {
     return (
       <div className="min-h-screen bg-kraken-black flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
