@@ -26,14 +26,15 @@ export function LeadCard({ lead, onStatusChange }: LeadCardProps) {
   const [updating, setUpdating] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<LeadStatus>(lead.status);
 
-  const createdAt = lead.createdAt as any;
-  const dateStr = createdAt?.toDate
-    ? createdAt.toDate().toLocaleDateString("es-ES", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "—";
+  const createdAt = lead.createdAt as { toDate?: () => Date } | null | undefined;
+  const dateStr =
+    typeof createdAt?.toDate === "function"
+      ? createdAt.toDate().toLocaleDateString("es-ES", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "—";
 
   const handleStatusChange = async (newStatus: LeadStatus) => {
     if (newStatus === currentStatus || updating) return;

@@ -30,8 +30,8 @@ export function useAllies() {
           .map((d) => ({ id: d.id, ...d.data() } as Ally))
           .sort((a, b) => {
             // Ordenar por createdAt descendente (client-side)
-            const aTime = (a.createdAt as any)?.toMillis?.() ?? 0;
-            const bTime = (b.createdAt as any)?.toMillis?.() ?? 0;
+            const aTime = (a.createdAt as { toMillis?: () => number } | null | undefined)?.toMillis?.() ?? 0;
+            const bTime = (b.createdAt as { toMillis?: () => number } | null | undefined)?.toMillis?.() ?? 0;
             return bTime - aTime;
           });
         setAllies(data);

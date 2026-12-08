@@ -95,8 +95,33 @@ export default function AgentsCommandPage() {
     }, []);
 
     useEffect(() => {
-        void loadPersistedHistory();
-    }, [loadPersistedHistory]);
+        let active = true;
+
+        async function initHistory() {
+            try {
+                const res = await fetch("/api/agents/tasks?tenantId=kraken-hq&limit=30", {
+                    cache: "no-store",
+                });
+                const data = (await res.json()) as { ok?: boolean; tasks?: AgentTask[] };
+                if (active && res.ok && data.ok && Array.isArray(data.tasks)) {
+                    setHistory(mapTasksToEntries(data.tasks));
+                }
+            } catch (err) {
+                if (active) {
+                    console.error("Error cargando historial de tareas:", err);
+                }
+            } finally {
+                if (active) {
+                    setLoadingHistory(false);
+                }
+            }
+        }
+
+        void initHistory();
+        return () => {
+            active = false;
+        };
+    }, []);
 
     const filteredAgents = useMemo(() => {
         if (division === "all") return AGENT_LIST;

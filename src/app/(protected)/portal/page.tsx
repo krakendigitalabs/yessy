@@ -95,14 +95,11 @@ export default function CommercePortalPage() {
   const [error, setError] = useState<string | null>(null);
   const [tasks, setTasks] = useState<AgentTask[]>([]);
 
-  useEffect(() => {
-    if (
-      unlockedAgents.length > 0 &&
-      !unlockedAgents.some((a) => a.role === selectedAgent.role)
-    ) {
-      setSelectedAgent(unlockedAgents[0]);
-    }
-  }, [unlockedAgents, selectedAgent.role]);
+  const activeAgent =
+    unlockedAgents.length > 0 &&
+    !unlockedAgents.some((a) => a.role === selectedAgent.role)
+      ? unlockedAgents[0]
+      : selectedAgent;
 
   const loadTasks = useCallback(async () => {
     if (!tenantId) {
@@ -127,8 +124,38 @@ export default function CommercePortalPage() {
   }, [tenantId]);
 
   useEffect(() => {
-    void loadTasks();
-  }, [loadTasks]);
+    if (!tenantId) {
+      return;
+    }
+
+    let active = true;
+
+    async function initTasks() {
+      try {
+        const res = await fetch(
+          `/api/agents/tasks?tenantId=${encodeURIComponent(tenantId)}&limit=25`,
+          { cache: "no-store" },
+        );
+        const data = (await res.json()) as { ok?: boolean; tasks?: AgentTask[] };
+        if (active && res.ok && data.ok && Array.isArray(data.tasks)) {
+          setTasks(data.tasks);
+        }
+      } catch (err) {
+        if (active) {
+          console.error("Error cargando historial del comercio:", err);
+        }
+      } finally {
+        if (active) {
+          setLoadingHistory(false);
+        }
+      }
+    }
+
+    void initTasks();
+    return () => {
+      active = false;
+    };
+  }, [tenantId]);
 
   const handleDispatch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,7 +173,7 @@ export default function CommercePortalPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          role: selectedAgent.role,
+          role: activeAgent.role,
           objective: trimmed,
           tenantId,
           actorUid: user?.uid,
@@ -259,7 +286,7 @@ export default function CommercePortalPage() {
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {unlockedAgents.map((agent) => {
-                  const isSelected = selectedAgent.role === agent.role;
+                  const isSelected = activeAgent.role === agent.role;
                   return (
                     <button
                       key={agent.role}
@@ -334,13 +361,13 @@ export default function CommercePortalPage() {
           <div className="lg:col-span-7 bg-[#0A0A0A] border border-white/10 rounded-2xl p-6 space-y-5">
             <div className="border-b border-white/10 pb-4">
               <h2 className="text-lg font-bold text-white">
-                {selectedAgent.name}{" "}
+                {activeAgent.name}{" "}
                 <span className="text-sm font-normal text-[#D4AF37]">
-                  — {selectedAgent.title}
+                  — {activeAgent.title}
                 </span>
               </h2>
               <p className="text-xs text-zinc-400 mt-1">
-                {selectedAgent.description}
+                {activeAgent.description}
               </p>
             </div>
 
@@ -353,7 +380,7 @@ export default function CommercePortalPage() {
                   rows={4}
                   value={objective}
                   onChange={(e) => setObjective(e.target.value)}
-                  placeholder={`Ej. Pídele a ${selectedAgent.name} un copy, una respuesta a cliente o un plan para tu negocio...`}
+                  placeholder={`Ej. Pídele a ${activeAgent.name} un copy, una respuesta a cliente o un plan para tu negocio...`}
                   className="w-full rounded-xl bg-[#050505] border border-white/15 p-3.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#D4AF37]"
                 />
               </div>
@@ -370,8 +397,8 @@ export default function CommercePortalPage() {
                 className="bg-[#D4AF37] text-[#050505] font-bold text-sm px-5 py-2.5 rounded-xl hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer"
               >
                 {loading
-                  ? `Ejecutando ${selectedAgent.name}...`
-                  : `Ejecutar con ${selectedAgent.name}`}
+                  ? `Ejecutando ${activeAgent.name}...`
+                  : `Ejecutar con ${activeAgent.name}`}
               </button>
             </form>
 
